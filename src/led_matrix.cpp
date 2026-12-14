@@ -93,8 +93,19 @@ byte smile[8] = {
   B01111110
 };
 
+bool on;
+int x, y;
+int i;
+int dir;
+
+Matrix m;
+
 void setup() {
-  Matrix m;
+
+  x = 0, y = 0, i = 0;
+  on = true;
+  dir = 1;
+
 
   for (int row = 0; row < 8; row++) {
     m.frame_buffer[row] = B00000000;
@@ -150,7 +161,23 @@ void setup() {
 
   clearFrame(&m);
   setFrame(smile, &m);
+
+  
 }
 
 void loop() {
+  if (i >= 64) {
+    i = 0;
+    on = !on;
+  }
+
+  x = i % 8;
+  y = i / 8;
+
+  
+  setPixel(x,y,on,&m);
+
+  i += dir;
+
+  delay(30);  
 }
