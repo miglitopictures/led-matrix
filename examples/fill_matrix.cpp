@@ -1,17 +1,6 @@
 #include <Arduino.h>
 #include "matrix.h"
 
-byte smile[8] = {
-  B00111100,
-  B01000010,
-  B10100101,
-  B10000001,
-  B10100101,
-  B10011001,
-  B01000010,
-  B01111110
-};
-
 bool on;
 int x, y;
 int i;
@@ -79,7 +68,6 @@ void setup() {
   digitalWrite(m.load_pin, LOW);
 
   clearFrame(&m);
-  setFrame(smile, &m);
 
   
 }
