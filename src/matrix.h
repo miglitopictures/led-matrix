@@ -11,7 +11,7 @@ struct Matrix {
 };
 
 // pulses the LOAD pin, latching the last 16 bits (8-bit address + 8-bit data) clocked into the shift register onto the addressed register.
-void loadData(Matrix *matrix)
+void loadData(Matrix *matrix);
 // shitfs 16 bits of `data` to a specified register
 void shiftData(Matrix *matrix, byte address, byte data);
 
