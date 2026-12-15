@@ -4,7 +4,7 @@
 
 by Miguel Duarte de Barros ([miglito](https://github.com/miglitopictures))
 
-<sub>\* no support for daisy-chained modules</sub>
+<sub>\* no support for daisy-chained modules yet</sub>
 
 ---
 

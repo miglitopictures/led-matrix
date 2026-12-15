@@ -28,17 +28,76 @@ The basic setCol, setRow and setLed API inspired my implementation andworked gre
 #include <Arduino.h>
 #include "matrix.h"
 
-void setRow(int row, byte data, Matrix *matrix) {
-
-  // update framebuffer
-  matrix->frame_buffer[row] = data;
-
-  // update display
-  shiftOut(matrix->data_pin, matrix->clock_pin, MSBFIRST, 1 + row);
-  shiftOut(matrix->data_pin, matrix->clock_pin, MSBFIRST, data);
-
+// pulses the LOAD pin, latching the last 16 bits (8-bit address + 8-bit data) clocked into the shift register onto the addressed register.
+void loadData(Matrix *matrix) {
   digitalWrite(matrix->load_pin, HIGH);
   digitalWrite(matrix->load_pin, LOW);
+}
+
+// shitfs 16 bits of `data` to a specified register
+void shiftData(Matrix *matrix, byte address, byte data) {
+  shiftOut(matrix->data_pin, matrix->clock_pin, MSBFIRST, address);
+  shiftOut(matrix->data_pin, matrix->clock_pin, MSBFIRST, data);
+  loadData(matrix);
+}
+
+void setShutdownMode(Matrix *matrix, bool on) { 
+  shiftData(matrix, 0x0C, (byte) !on); // i'm inverting the 'on' bool to match expectd data. (0 == shutdown mode | 1 == normal operation)
+}
+
+// sets the code B decode mode (seven segment display BCD functionality) for the specified digits (0 - 7) in the 'register' byte.
+// NOTE(mig): This function must be revised once I get a MAX7219-powered seven segment display test it with. For now we only use "No-Decode" for all digits.
+/* examples:
+    No decode for digits 7–0     == B00000000
+    Code B decode for digit 0    == B00000001
+    Code B decode for digits 3–0 == B00001111
+    Code B decode for digits 7–0 == B11111111
+*/
+void setDecodeMode(Matrix *matrix, byte digits) {
+  shiftData(matrix, 0x09, digits);
+}
+
+void setDisplayTestMode(Matrix *matrix, bool on) { 
+  shiftData(matrix, 0x0F, (byte) on);
+}
+
+void setScanLimit(Matrix *matrix, byte scan_limit) { 
+  shiftData(matrix, 0x0B, scan_limit);
+}
+
+void setIntensity(Matrix *matrix, byte intensity) {
+  shiftData(matrix, 0x0A, intensity); // 0xX0 - 0x0F (00 is min)
+}
+
+void initMatrix(Matrix *matrix, uint8_t data_pin, uint8_t clock_pin, uint8_t load_pin) {
+
+  for (int row = 0; row < 8; row++) {
+    matrix->frame_buffer[row] = B00000000;
+  }
+
+  matrix->data_pin = data_pin;
+  matrix->clock_pin = clock_pin;
+  matrix->load_pin = load_pin;
+
+  pinMode(matrix->data_pin,  OUTPUT);
+  pinMode(matrix->clock_pin, OUTPUT);
+  pinMode(matrix->load_pin,  OUTPUT);
+
+  digitalWrite(matrix->data_pin, LOW);
+  digitalWrite(matrix->clock_pin, LOW);
+  digitalWrite(matrix->load_pin, LOW);
+
+  setShutdownMode(matrix, false);
+  setDecodeMode(matrix, B00000000);
+  setDisplayTestMode(matrix, false);
+  setScanLimit(matrix, 0x07);
+}
+
+void setRow(int row, byte data, Matrix *matrix) {
+  // update framebuffer
+  matrix->frame_buffer[row] = data;
+  // update display
+  shiftData(matrix, 1 + row, data);
 }
 
 void clearFrame(Matrix *matrix) {
